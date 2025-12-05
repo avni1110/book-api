@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Book Collection App</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { color: #333; }
+    .book-list { margin-top: 20px; }
+    .book-item { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+    form { margin-top: 20px; }
+    input, button { margin: 5px; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h1>📚 Book Collection</h1>
+
+  <button onclick="getBooks()">Load All Books</button>
+  <div id="books" class="book-list"></div>
+
+  <h2>Add a New Book</h2>
+  <form onsubmit="addBook(event)">
+    <input type="text" id="title" placeholder="Title" required>
+    <input type="text" id="author" placeholder="Author" required>
+    <input type="number" id="year" placeholder="Year" required>
+    <button type="submit">Add Book</button>
+  </form>
+
+  <script>
+    const API_URL = "http://localhost:3000/books";
+
+    async function getBooks() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      const booksDiv = document.getElementById("books");
+      booksDiv.innerHTML = "";
+      data.forEach(book => {
+        booksDiv.innerHTML += `
+          <div class="book-item">
+            <strong>${book.title}</strong> by ${book.author} (${book.year})
+            <button onclick="deleteBook(${book.id})">Delete</button>
+          </div>
+        `;
+      });
+    }
+
+    async function addBook(event) {
+      event.preventDefault();
+      const title = document.getElementById("title").value;
+      const author = document.getElementById("author").value;
+      const year = document.getElementById("year").value;
+
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, author, year })
+      });
+
+      if (res.ok) {
+        alert("Book added successfully!");
+        getBooks();
+      }
+    }
+
+    async function deleteBook(id) {
+      const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        alert("Book deleted successfully!");
+        getBooks();
+      }
+    }
+  </script>
+</body>
+</html>
